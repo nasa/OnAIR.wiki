@@ -65,7 +65,7 @@ The TelemetryDataFilePath and TelemetryFile parameters tell OnAIR what data to l
 OnAIR is able to parse Comma Separated Value (.csv) files with the assumptions that the first row are the column names and all rows have the same number of cells.
 Note that these parameters are ignored and can be left blank if you intend to run OnAIR with a live data source (see [redis_example.ini](../blob/main/onair/config/redis_example.ini).
 
-Here's a small snippet of [700_crash_to_earth_1.csv](blob/main/onair/data/raw_telemetry_data/data_physics_generation/Errors/700_crash_to_earth_1.csv):
+Here's a small snippet of [700_crash_to_earth_1.csv](../blob/main/onair/data/raw_telemetry_data/data_physics_generation/Errors/700_crash_to_earth_1.csv):
 
 ```
 Time,VOLTAGE,CURRENT,THRUST,ALTITUDE,ACCELERATION,TEMPERATURE,SCIENCE_COLLECTION,[LABEL]: ERROR_STATE
