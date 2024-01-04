@@ -4,13 +4,15 @@ Jump to "Tutorial: Using the Kalman Plugin" at the bottom to skip learning about
 
 ## Installation
 
-You will need a Python environment (we test with 3.9 and newer) and the additional libraries listed in [requirements_pip.txt](../../blob/main/requirements_pip.txt).
-We provide a [Dockerfile](../../blob/main/Dockerfile) which can be used directly to create a container to run OnAIR and also serves to document one possible installation.
+You will need a Python environment (we test with 3.9 and newer) and the additional libraries listed in [requirements_pip.txt](../blob/main/requirements_pip.txt).
+We provide a [Dockerfile](../blob/main/Dockerfile) which can be used directly to create a container to run OnAIR and also serves to document one possible installation.
 
 Clone the OnAIR repo:
 
-`> git clone https://github.com/nasa/OnAIR.git OnAIR`
-`> cd OnAIR`
+```
+> git clone https://github.com/nasa/OnAIR.git OnAIR
+> cd OnAIR
+```
 
 ## First Run: Default Configuration
 
@@ -49,17 +51,19 @@ This will run OnAIR with the default configuration which loads a .csv file, step
 
 ## Configuration File
 
-The default configuration is [default_config.ini](../../blob/main/onair/config/default_config.ini).
+The default configuration is [default_config.ini](../blob/main/onair/config/default_config.ini).
 Let's look at some of the parameters it sets.
 
 ### Telemetry file
 
-`TelemetryDataFilePath = onair/data/raw_telemetry_data/data_physics_generation/Errors`
-`TelemetryFile = 700_crash_to_earth_1.csv`
+```
+TelemetryDataFilePath = onair/data/raw_telemetry_data/data_physics_generation/Errors
+TelemetryFile = 700_crash_to_earth_1.csv
+```
 
 The TelemetryDataFilePath and TelemetryFile parameters tell OnAIR what data to load.
 OnAIR is able to parse Comma Separated Value (.csv) files with the assumptions that the first row are the column names and all rows have the same number of cells.
-Note that these parameters are ignored and can be left blank if you intend to run OnAIR with a live data source (see [redis_example.ini](../../blob/main/onair/config/redis_example.ini).
+Note that these parameters are ignored and can be left blank if you intend to run OnAIR with a live data source (see [redis_example.ini](../blob/main/onair/config/redis_example.ini).
 
 Here's a small snippet of [700_crash_to_earth_1.csv](blob/main/onair/data/raw_telemetry_data/data_physics_generation/Errors/700_crash_to_earth_1.csv):
 
@@ -76,11 +80,13 @@ This was an error condition for the simulated rocket 🔥.
 
 ### Telemetry Meta Data File
 
-`TelemetryMetadataFilePath = onair/data/telemetry_configs/`
-`MetaFile = data_physics_generation_CONFIG.json`
+```
+TelemetryMetadataFilePath = onair/data/telemetry_configs/
+MetaFile = data_physics_generation_CONFIG.json
+```
 
 Telemetry files provide the raw data for OnAIR to process; the meta data files provide information about the raw data.
-For example, a voltage telemetry point may have a range of acceptable values, noted as a FEASIBILITY test in this snipped of [data_physics_generation_CONFIG.json](../../blob/main/onair/data/telemetry_configs/data_physics_generation_CONFIG.json):
+For example, a voltage telemetry point may have a range of acceptable values, noted as a FEASIBILITY test in this snipped of [data_physics_generation_CONFIG.json](../blob/main/onair/data/telemetry_configs/data_physics_generation_CONFIG.json):
 
 ```
     "POWER": {
@@ -99,8 +105,8 @@ The meta data file also defines the order in which the telemetry points will be 
 
 `ParserFileName = onair/data_handling/csv_parser.py`
 
-This line defines the [on_air_data_source.py](../../blob/main/onair/data_handling/on_air_data_source.py) that will be used to ingest data into OnAIR.
-There are file-based data sources such as the [csv_parser.py](../../blob/main/onair/data_handling/csv_parser.py) used by the default configuration and live data sources such as [redis_adapter.py](../../blob/main/onair/data_handling/redis_adapter.py).
+This line defines the [on_air_data_source.py](../blob/main/onair/data_handling/on_air_data_source.py) that will be used to ingest data into OnAIR.
+There are file-based data sources such as the [csv_parser.py](../blob/main/onair/data_handling/csv_parser.py) used by the default configuration and live data sources such as [redis_adapter.py](../blob/main/onair/data_handling/redis_adapter.py).
 File-based sources are intended to process saved telemetry and allow for testable, repeatable experiments that are independent of control software.
 Live sources are intended to allow OnAIR to pull data from a running system.
 
