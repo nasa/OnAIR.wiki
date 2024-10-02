@@ -1,15 +1,13 @@
-## Redis example
-
 Using the redis_adapter.py as the DataSource, telemetry can be received through multiple Redis channels and inserted into the full data frame.
 
-### OnAIR config file (.ini)
+## OnAIR config file (.ini)
 
 The redis_example.ini uses a very basic setup:
  - meta : redis_example_CONFIG.json
  - parser : onair/data_handling/redis_adapter.py
  - plugins : one of each type, all of them 'generic' that do nothing
 
-### Telemetry config file (.json)
+## Telemetry config file (.json)
 
 The telemetry file defines the subscribed channels, data frame and subsystems.
  - subscriptions : defines channel names where telemetry will be received
@@ -17,7 +15,7 @@ The telemetry file defines the subscribed channels, data frame and subsystems.
  - subsystems : data for each specific telemetry item (descriptions only for redis example)
 
 
-### Receipt of telemetry
+## Receipt of telemetry
 
 The Redis adapter expects any published telemetry on a channel to include:
  - time
@@ -25,7 +23,7 @@ The Redis adapter expects any published telemetry on a channel to include:
 
 All messages sent must be json format (key to value) and will warn when it is not then discard the message (outputting what was received first). Keys should match the required telemetry_item names with the addition of "time." Values should be floats.
 
-### Running the example
+## Running the example
 
 If not already running, start a Redis server on 'localhost', port:6379 (typical defaults)
 ```
