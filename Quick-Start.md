@@ -57,11 +57,11 @@ Let's look at some of the parameters it sets.
 ### Telemetry file
 
 ```
-TelemetryDataFilePath = onair/data/raw_telemetry_data/data_physics_generation/Errors
+TelemetryFilePath = onair/data/raw_telemetry_data/data_physics_generation/Errors
 TelemetryFile = 700_crash_to_earth_1.csv
 ```
 
-The TelemetryDataFilePath and TelemetryFile parameters tell OnAIR what data to load.
+The TelemetryFilePath and TelemetryFile parameters tell OnAIR what data to load.
 OnAIR is able to parse Comma Separated Value (.csv) files with the assumptions that the first row are the column names and all rows have the same number of cells.
 Note that these parameters are ignored and can be left blank if you intend to run OnAIR with a live data source (see [redis_example.ini](../blob/main/onair/config/redis_example.ini).
 
@@ -78,14 +78,14 @@ Time,VOLTAGE,CURRENT,THRUST,ALTITUDE,ACCELERATION,TEMPERATURE,SCIENCE_COLLECTION
 You'll notice that the ALTITUDE telemetry point eventually becomes 0, thus the file name.
 This was an error condition for the simulated rocket 🔥.
 
-### Telemetry Meta Data File
+### Meta File
 
 ```
-TelemetryMetadataFilePath = onair/data/telemetry_configs/
+MetaFilePath = onair/data/telemetry_configs/
 MetaFile = data_physics_generation_CONFIG.json
 ```
 
-Telemetry files provide the raw data for OnAIR to process; the meta data files provide information about the raw data.
+Telemetry files provide the raw data for OnAIR to process; the meta files provide information about the raw data.
 For example, a voltage telemetry point may have a range of acceptable values, noted as a FEASIBILITY test in this snipped of [data_physics_generation_CONFIG.json](../blob/main/onair/data/telemetry_configs/data_physics_generation_CONFIG.json):
 
 ```
@@ -99,16 +99,16 @@ For example, a voltage telemetry point may have a range of acceptable values, no
       },
 ```
 
-The meta data file also defines the order in which the telemetry points will be received in.
+The meta file also defines the order in which the telemetry points will be received in and additional information for live data sources such as the messages or channels that OnAIR needs to subscribe to for data.
 
-### Parser (TODO: Soon to be DataSource, issue 101)
+### Data Source
 
-`ParserFileName = onair/data_handling/csv_parser.py`
+`DataSourceFile = onair/data_handling/csv_parser.py`
 
 This line defines the [on_air_data_source.py](../blob/main/onair/data_handling/on_air_data_source.py) that will be used to ingest data into OnAIR.
-There are file-based data sources such as the [csv_parser.py](../blob/main/onair/data_handling/csv_parser.py) used by the default configuration and live data sources such as [redis_adapter.py](../blob/main/onair/data_handling/redis_adapter.py).
+The [csv_parser.py](../blob/main/onair/data_handling/csv_parser.py) is a file-based data source that is used by the default configuration; [redis_adapter.py](../blob/main/onair/data_handling/redis_adapter.py) and [sbn_adapter.py](../blob/main/onair/data_handling/sbn_adapter.py) are live data sources that connect to an external publish/subscribe service to ingest data.
 File-based sources are intended to process saved telemetry and allow for testable, repeatable experiments that are independent of control software.
-Live sources are intended to allow OnAIR to pull data from a running system.
+Live sources are intended to allow OnAIR to pull data from a running system such as [NASA's cFS](https://github.com/nasa/cFS).
 
 ### Plugins
 
@@ -117,7 +117,7 @@ This is where researchers can insert their own code to process data and generate
 There are four plugin types, of which there can be multiple plugins instantiated.
 Data is passed from OnAIR to the plugins as a frame of telemetry points at each time step, and data is passed between plugins as Python dictionaries.
 
-TODO: reference the diagram... which doesn't exist in the repo yet.
+Refer to the [Architecture](https://github.com/nasa/OnAIR/wiki/Architecture) wiki page for more information.
 
 In the default configuration, only a generic plugin that does no processing is used:
 
