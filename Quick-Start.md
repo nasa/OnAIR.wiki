@@ -4,7 +4,7 @@ Jump to "Tutorial: Using the Kalman Plugin" at the bottom to skip learning about
 
 ## Installation
 
-You will need a Python environment (we test with 3.9 and newer) and the additional libraries listed in [requirements_pip.txt](../blob/main/requirements_pip.txt).
+You will need a Python environment (we test with 3.9 and newer) and the additional libraries listed in [environment.yml](../blob/main/environment.yml).
 We provide a [Dockerfile](../blob/main/Dockerfile) which can be used directly to create a container to run OnAIR and also serves to document one possible installation.
 
 Clone the OnAIR repo:
