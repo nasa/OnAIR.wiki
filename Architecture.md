@@ -1,7 +1,7 @@
 
 # **WIP: Under Construction and not yet complete.**
 
-The cognitive architecture is the heart of OnAIR and consists of several components.
+The cognitive architecture is the backbone of OnAIR.
 
 - [Configuration Files](#the-configuration-files)
   - [Initialization File](#initialization-ini-file)
@@ -19,28 +19,40 @@ Provides the details about the components and other files used by OnAIR to perfo
 
 It consists of the following sections:
 
-- **[FILES]** - Pathing and file name information, it is a required section and all following keys are required
-  - TelemetryFilePath (string) - location of the telemetry file on the local system
-  - TelemetryFile (string) - name of the telemtry file, used by file access [OnAir data sources](#the-onairdatasource)
-  - MetaFilePath (string)- location of the telemtry definitions file
-  - MetaFile (string) - name of the [telemetry definitions file](#telemetry-definitions-json-file), a JSON file
+>#### **[FILES]** (Required)
+>Pathing and file name information  
+>|Key|Required?|Expected Type|Description|
+>|-|-|-|-|
+>|TelemetryFilePath|Yes|str|location of the telemetry file on the local system|
+>|TelemetryFile|Yes|str|name of the telemtry file, used by file access [OnAir data sources](#the-onairdatasource)|
+>|MetaFilePath|Yes|str|location of the telemtry definitions file|
+>|MetaFile|Yes|str|name of the [telemetry definitions file](#telemetry-definitions-json-file), a JSON file|
 
-- **[DATA_HANDLING]** - The telemetry data parser, it is a required section and the following key is required
-  - DataSourceFile (string) - full path and python file name of the [OnAir data source](#the-onairdatasource) to use
+>#### **[DATA_HANDLING]** (Required)
+>The telemetry data parser
+>|Key|Required?|Expected Type|Description|
+>|-|-|-|-|
+>|DataSourceFile|Yes|str|full path and python file name of the [OnAir data source](#the-onairdatasource) to use|
 
-- **[PLUGINS]** - The various [plugins](#the-plugins) that OnAIR will use to construct the [pipeline](#the-pipeline), it is a required section and all following keys are required
-  - KnowledgeRepPluginDict (dict)
-  - LearnersPluginDict (dict)
-  - PlannersPluginDict (dict)
-  - ComplexPluginDict (dict)
+>#### **[PLUGINS]** (Required) 
+>The various [plugins](#the-plugins) that OnAIR will use to construct the [pipeline](#the-pipeline)
+>|Key|Required?|Expected Type|Description|
+>|-|-|-|-|
+>|KnowledgeRepPluginDict|Yes|dict|Knowledge Representation plugins to be used at runtime|
+>|LearnersPluginDict|Yes|dict|Learner plugins to be used at runtime|
+>|PlannersPluginDict|Yes|dict|Planner plugins to be used at runtime|
+>|ComplexPluginDict|Yes|dict|Complex Reasoner plugins to be used at runtime|
+>
+>Each plugin dictionary item consists of the key, name for the plugin at runtime, to value, path to the plugin's base directory. Runtime plugin name is not required to be the same as the name of the plugin, but the directory used for the plugin must contain the concrete plugin class named **\<directory name\>_plugin.py**. Multiple of the same plugin directory may be used by defining unique key names, e.g. {"Reporter1":"plugins/reporter", "Reporter2":"plugins/reporter"} will provide two reporter plugins. A plugin type may be left empty by giving it an empty dict, **{}**.
 
-  Each plugin dictionary consists of key, name for the plugin at runtime, to value, path to the plugin's base directory. The key name is not required to be the same as the name of the plugin, but the directory used for the plugin must contain the concrete plugin class named **\<directory name\>_plugin.py**. Multiple of the same plugin directory may be used by defining unique key names, e.g. {"Reporter1":"plugins/reporter", "Reporter2":"plugins/reporter"} will provide two reporter plugins. A plugin type may be left empty by giving it an empty dict, **{}**.
+>#### **[OPTIONS]** (Optional)
+>Provides settings for runtime
+>|Key|Required?|Expected Type|Description|
+>|-|-|-|-|
+>|IO_Enabled| No | bool | runtime text output or not, omission equates to **_false_**
 
-- **[OPTIONS]** - Provides for any optional settings, section and its key are optional
-  - IO_Enabled (bool) - this determines whether or not to provide text output during runtime, omission of this equates to **_false_**
-
-### Telemetry Definitions (.json) File
-Also known as the 'Metafile', this provides the information necessary for OnAIR to understand the received data.
+### Telemetry (.json) File
+Defined in the [initilization file](#initialization-ini-file) file as the 'Metafile.' Provides the information necessary for OnAIR to understand received data.
 
 ## The OnAirDataSource
 This is the adapter that attaches OnAIR to a telemetry source. It provides the basic data that is used by the cognitive components to render reasoning about the system.
@@ -57,23 +69,38 @@ This is the path in which the received data from the source will flow.
 
 The order of plugin operations is determined by placement in the plugin list within the [initilization](#initialization-ini-file) file used when running OnAIR. Plugins run from first to last in the order they are placed within their dictionary definitions.
 
+Data received by the defined [OnAirDataSource](#the-onairdatasource) is fed into the pipeline in a by taking the currently received telemetry, referred to as the frame, which gets transferred to the pipeline into a Python list called the `low_level_data`. Each frame is like a cell in animation, with only the new data received layered on top of old data. Stagnant data is kept in the `low_level_data`, much like the background in an animated feature doesn't change; whereas current frame data overwrites any old data, like characters in the foreground moving about. The new data replaces old data, but unreceived telemetry values are retained. 
+
+For instance:  
+>Our data order of telemetry is [Time, Money, Effort]. Time will increment at every step, '-' means no data.
+>
+>| Step | data | frame | low_level_data | Notes |
+>|-|-|-|-|-|
+>|1| None | [0, '-', '-'] | [0, '-', '-'] | Only time is set |
+>|2| Effort, 5 | [1, '-', 5] | [1, '-', 5] | Time overlain, Effort received |
+>|3| Effort, 10 | [2, '-', 10] | [2, '-', 10] | Time and Effort overlain |
+>|4| Money, 20 | [3, 20, '-'] | [3, 20, 10] | Time overlain, Money received, Effort retained |
+>|5| Money, 40 | [4, 40, 0] | [4, 40, 0] | Time, Money and Effort overlain |
+>| | Effort, 0 | | | |
+>|6| None | [5, '-', '-'] | [5, 40, 0] | Time overlain, Money and Effort retained |
+
+
 ### Data Types
 There are two types of data used by the constructs in OnAIR, low and high level data
 
 - `low_level_data`
-  - also referred to as the "frame"
-  - current snapshot of data received through whatever [OnAirDataSource](#the-onairdatasource) is in use
+  - Python list of telemetry values
+  - Updated with new telemetry value from the frame at each step of operation
 
 - `high_level_data`
-  - reasoned data from plugins
+  - dict, each key is a plugin runtime name, its value the dict returned by `render_reasoning`
   - built and grows as the [pipeline](#the-pipeline) is traversed
-
 
 ### The Plugins
 
 There are two methods required to be implemented by OnAIR for the plugins, `update` and `render_reasoning`.
-- `update` pulls data into the plugin for use, this includes either low_level_data, high_level_data, or both dependent upon the plugin type
-- `render_reasoning` pushes out high_level_data in the form of a python dict with key/value pairs, i.e., this is the data you want made available to plugins further down the pipeline
+- `update` pulls data into the plugin for use, this includes either `low_level_data`, `high_level_data`,` or both dependent upon the plugin type
+- `render_reasoning` pushes out reasoned results data in a dict, i.e., this is the data you want made available to plugins further down the pipeline
 
 What a plugin does with the data and how it renders its reasoning is up to the plugin developer to decide. However, the order of operations is established by the initialize file used and OnAIR.
 
